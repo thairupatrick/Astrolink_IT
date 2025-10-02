@@ -6,6 +6,8 @@ export default function AdminList() {
   const [admins, setAdmins] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [roles, setRoles] = useState([]);
+  const [filterRole, setFilterRole] = useState('all');
 
   // Fetch admins on component mount
   useEffect(() => {
@@ -21,7 +23,11 @@ export default function AdminList() {
         const response = await axios.get("http://127.0.0.1:5000/api/auth/admins", {
           headers: { Authorization: `Bearer ${token}` },
         });
-        setAdmins(response.data);
+        let list = response.data || [];
+        if (filterRole !== 'all') {
+          list = list.filter(a => a.role === filterRole);
+        }
+        setAdmins(list);
         setLoading(false);
       } catch (err) {
         console.error("Error fetching admins:", err);
@@ -38,6 +44,25 @@ export default function AdminList() {
     };
 
     fetchAdmins();
+
+    const handler = () => { setLoading(true); fetchAdmins(); };
+    window.addEventListener('admins-updated', handler);
+    return () => window.removeEventListener('admins-updated', handler);
+  }, []);
+
+  // load roles for filter dropdown
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      try {
+        const res = await axios.get('http://127.0.0.1:5000/api/auth/roles');
+        if (!mounted) return;
+        setRoles(res.data || []);
+      } catch (e) {
+        console.error('Failed to fetch roles for filter', e);
+      }
+    })();
+    return () => { mounted = false };
   }, []);
 
   if (loading) return <p>Loading admins...</p>;
@@ -54,6 +79,15 @@ export default function AdminList() {
 
   return (
     <div className="mt-6">
+      <div className="flex items-center gap-4 mb-4">
+        <label className="text-sm text-gray-400">Filter by role:</label>
+        <select value={filterRole} onChange={(e) => setFilterRole(e.target.value)} className="p-1 bg-black rounded">
+          <option value="all">All</option>
+          {roles.filter(r => r.name !== 'user').map(r => (
+            <option key={r.id} value={r.name}>{r.name.replace(/_/g,' ')}</option>
+          ))}
+        </select>
+      </div>
       <h3 className="text-lg font-bold mb-4">All Admins</h3>
       <table className="min-w-full bg-gray-700 border border-gray-600 rounded">
         <thead>

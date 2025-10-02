@@ -13,11 +13,20 @@ auth_bp = Blueprint("auth", __name__)
 # 1 = super_admin
 # 2 = admin
 # 3 = user
-role_map = {
-    1: "super_admin",
-    2: "admin",
-    3: "user"
-}
+def get_role_name(role_id):
+    """Return role name from DB for a role_id. Fall back to 'user' if not found."""
+    try:
+        cur = mysql.connection.cursor(DictCursor)
+        cur.execute("SELECT name FROM roles WHERE id=%s", (role_id,))
+        row = cur.fetchone()
+        cur.close()
+        return row["name"] if row and row.get("name") else "user"
+    except Exception:
+        try:
+            cur.close()
+        except Exception:
+            pass
+        return "user"
 
 # -----------------------
 # 🔹 User Signup (defaults to user)
@@ -59,7 +68,7 @@ def signup():
             "username": new_user["username"],
             "email": new_user["email"],
             "role_id": new_user["role_id"],
-            "role": role_map.get(new_user["role_id"], "user")
+            "role": get_role_name(new_user["role_id"])
         }
     }), 201
 
@@ -105,7 +114,7 @@ def login():
             "username": user["username"],
             "email": user["email"],
             "role_id": user["role_id"],
-            "role": role_map.get(user["role_id"], "user")
+            "role": get_role_name(user["role_id"])
         }
     }), 200
 
@@ -124,7 +133,7 @@ def me():
             "id": int(user_id),
             "email": claims.get("email"),
             "role_id": int(claims.get("role_id")),
-            "role": role_map.get(int(claims.get("role_id")), "user")
+            "role": get_role_name(int(claims.get("role_id")))
         }
     }), 200
 
@@ -191,7 +200,7 @@ def create_admin():
             "username": new_admin["username"],
             "email": new_admin["email"],
             "role_id": new_admin["role_id"],
-            "role": role_map.get(new_admin["role_id"], "user")
+            "role": get_role_name(new_admin["role_id"])
         }
     }), 201
 
@@ -209,10 +218,15 @@ def get_admins():
 
     cur = mysql.connection.cursor(DictCursor)
     try:
-        cur.execute("SELECT id, username, email, role_id FROM users WHERE role_id IN (1,2)")
+        # return all users who are not the regular 'user' role
+        # find the id for 'user' role
+        cur.execute("SELECT id FROM roles WHERE name='user' LIMIT 1")
+        urow = cur.fetchone()
+        user_role_id = urow['id'] if urow else 3
+        cur.execute("SELECT id, username, email, role_id FROM users WHERE role_id != %s", (user_role_id,))
         admins = cur.fetchall()
         for admin in admins:
-            admin["role"] = {1: "super_admin", 2: "admin"}.get(admin["role_id"], "user")
+            admin["role"] = get_role_name(admin["role_id"])
         return jsonify(admins), 200
     except Exception as e:
         print("Error fetching admins:", e)

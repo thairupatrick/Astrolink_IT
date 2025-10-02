@@ -30,6 +30,8 @@ export default function Login({ setUser }) { // ✅ receive setUser from App
           navigate("/super-admin-dashboard");
         } else if (user.role === "admin") {
           navigate("/admin-dashboard");
+        } else if (user.role === "sales_admin") {
+          navigate("/sales-admin");
         } else {
           navigate("/"); // normal users go to homepage
         }

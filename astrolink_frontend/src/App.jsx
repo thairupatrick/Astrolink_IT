@@ -16,6 +16,7 @@ import SuperAdminDashboard from "./pages/SuperAdminDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import UserDashboard from "./pages/UserDashboard";
 import AdminProducts from "./pages/AdminProducts";
+import SalesAdminDashboard from "./pages/SalesAdminDashboard";
 
 // Protected Route Component
 function ProtectedRoute({ children, allowedRoles, user }) {
@@ -90,6 +91,14 @@ export default function App() {
           element={
             <ProtectedRoute allowedRoles={["admin", "super_admin"]} user={user}>
               <AdminDashboard currentUser={user} />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/sales-admin"
+          element={
+            <ProtectedRoute allowedRoles={["sales_admin", "super_admin"]} user={user}>
+              <SalesAdminDashboard currentUser={user} />
             </ProtectedRoute>
           }
         />

@@ -3,6 +3,9 @@ import { Link } from "react-router-dom";
 import { LayoutDashboard, Package, FolderKanban, MessageSquare, BarChart2, LogOut } from "lucide-react";
 
 export default function AdminSidebar() {
+  const userJson = localStorage.getItem('user');
+  const user = userJson ? JSON.parse(userJson) : null;
+
   return (
     <aside className="h-screen w-64 bg-black/70 backdrop-blur-lg border-r border-gray-800 p-6 sticky top-0 flex flex-col justify-between">
       <div>
@@ -14,22 +17,33 @@ export default function AdminSidebar() {
           <Link to="/admin" className="flex items-center gap-3 hover:text-pink-400">
             <LayoutDashboard size={18} /> Dashboard
           </Link>
-          <Link to="/admin/products" className="flex items-center gap-3 hover:text-purple-400">
-            <Package size={18} /> Products
-          </Link>
-          <Link to="/admin/projects" className="flex items-center gap-3 hover:text-indigo-400">
-            <FolderKanban size={18} /> Projects
-          </Link>
-          <Link to="/admin/testimonials" className="flex items-center gap-3 hover:text-pink-300">
-            <MessageSquare size={18} /> Testimonials
-          </Link>
-          <Link to="/admin/sales" className="flex items-center gap-3 hover:text-green-400">
-            <BarChart2 size={18} /> Sales
-          </Link>
+          {['super_admin', 'products_admin'].includes(user?.role) && (
+            <Link to="/admin/products" className="flex items-center gap-3 hover:text-purple-400">
+              <Package size={18} /> Products
+            </Link>
+          )}
+
+          {['super_admin', 'project_admin'].includes(user?.role) && (
+            <Link to="/admin/projects" className="flex items-center gap-3 hover:text-indigo-400">
+              <FolderKanban size={18} /> Projects
+            </Link>
+          )}
+
+          {['super_admin', 'posts_admin'].includes(user?.role) && (
+            <Link to="/admin/testimonials" className="flex items-center gap-3 hover:text-pink-300">
+              <MessageSquare size={18} /> Testimonials
+            </Link>
+          )}
+
+          {['super_admin', 'sales_admin'].includes(user?.role) && (
+            <Link to="/sales-admin" className="flex items-center gap-3 hover:text-green-400">
+              <BarChart2 size={18} /> Sales
+            </Link>
+          )}
         </nav>
       </div>
 
-      <button className="flex items-center gap-3 text-red-400 hover:text-red-300">
+      <button onClick={() => { localStorage.removeItem('token'); localStorage.removeItem('user'); window.location.href = '/login'; }} className="flex items-center gap-3 text-red-400 hover:text-red-300">
         <LogOut size={18} /> Logout
       </button>
     </aside>

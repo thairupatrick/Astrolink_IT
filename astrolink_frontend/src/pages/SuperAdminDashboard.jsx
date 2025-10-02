@@ -81,56 +81,67 @@ export default function SuperAdminDashboard({ currentUser }) {
       <aside className="w-64 bg-gray-800/90 border-r border-gray-700 p-6 flex flex-col">
         <h2 className="text-2xl font-bold mb-6 text-purple-400">AstroLink Admin</h2>
         <nav className="flex flex-col gap-4">
-          <button
-            onClick={() => setActiveSection("products")}
-            className={`flex items-center gap-2 px-3 py-2 rounded-md transition ${
-              activeSection === "products" ? "bg-purple-600 text-white" : "hover:bg-gray-700"
-            }`}
-          >
-            <FaBoxOpen /> Products
-          </button>
+          {/* Show buttons depending on currentUser.role */}
+          {['super_admin', 'products_admin'].includes(currentUser?.role) && (
+            <button
+              onClick={() => setActiveSection("products")}
+              className={`flex items-center gap-2 px-3 py-2 rounded-md transition ${
+                activeSection === "products" ? "bg-purple-600 text-white" : "hover:bg-gray-700"
+              }`}
+            >
+              <FaBoxOpen /> Products
+            </button>
+          )}
 
-          <button
-            onClick={() => setActiveSection("projects")}
-            className={`flex items-center gap-2 px-3 py-2 rounded-md transition ${
-              activeSection === "projects" ? "bg-purple-600 text-white" : "hover:bg-gray-700"
-            }`}
-          >
-            <FaProjectDiagram /> Projects
-          </button>
+          {['super_admin', 'project_admin'].includes(currentUser?.role) && (
+            <button
+              onClick={() => setActiveSection("projects")}
+              className={`flex items-center gap-2 px-3 py-2 rounded-md transition ${
+                activeSection === "projects" ? "bg-purple-600 text-white" : "hover:bg-gray-700"
+              }`}
+            >
+              <FaProjectDiagram /> Projects
+            </button>
+          )}
 
-          <button
-            onClick={() => setActiveSection("orders")}
-            className={`flex items-center gap-2 px-3 py-2 rounded-md transition ${
-              activeSection === "orders" ? "bg-purple-600 text-white" : "hover:bg-gray-700"
-            }`}
-          >
-            <FaBoxOpen /> Orders
-          </button>
+          {['super_admin', 'sales_admin'].includes(currentUser?.role) && (
+            <button
+              onClick={() => setActiveSection("orders")}
+              className={`flex items-center gap-2 px-3 py-2 rounded-md transition ${
+                activeSection === "orders" ? "bg-purple-600 text-white" : "hover:bg-gray-700"
+              }`}
+            >
+              <FaBoxOpen /> Orders
+            </button>
+          )}
 
-          <button
-            onClick={() => setActiveSection("admins")}
-            className={`flex items-center gap-2 px-3 py-2 rounded-md transition ${
-              activeSection === "admins" ? "bg-purple-600 text-white" : "hover:bg-gray-700"
-            }`}
-          >
-            <FaUsers /> Admins
-          </button>
+          {['super_admin'].includes(currentUser?.role) && (
+            <button
+              onClick={() => setActiveSection("admins")}
+              className={`flex items-center gap-2 px-3 py-2 rounded-md transition ${
+                activeSection === "admins" ? "bg-purple-600 text-white" : "hover:bg-gray-700"
+              }`}
+            >
+              <FaUsers /> Admins
+            </button>
+          )}
 
-          <button
-            onClick={() => setActiveSection("testimonials")}
-            className={`flex items-center gap-2 px-3 py-2 rounded-md transition ${
-              activeSection === "testimonials" ? "bg-purple-600 text-white" : "hover:bg-gray-700"
-            }`}
-          >
-            <FaComments /> Testimonials
-          </button>
+          {['super_admin', 'posts_admin'].includes(currentUser?.role) && (
+            <button
+              onClick={() => setActiveSection("testimonials")}
+              className={`flex items-center gap-2 px-3 py-2 rounded-md transition ${
+                activeSection === "testimonials" ? "bg-purple-600 text-white" : "hover:bg-gray-700"
+              }`}
+            >
+              <FaComments /> Testimonials
+            </button>
+          )}
         </nav>
       </aside>
 
       {/* Main Content */}
       <main className="flex-1 p-8">
-        <Topbar currentUser={currentUser} />
+        <Topbar user={currentUser} onLogout={() => { localStorage.removeItem('token'); window.location.href = '/login'; }} />
 
         <div className="p-6 bg-gray-800/70 rounded-xl border border-gray-700 shadow-lg mt-6">
           {activeSection === "products" && (

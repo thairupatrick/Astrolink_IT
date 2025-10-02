@@ -7,6 +7,33 @@ import json
 orders_bp = Blueprint('orders', __name__)
 
 
+def _get_role_name_from_db(role_id):
+    try:
+        cur = mysql.connection.cursor(DictCursor)
+        cur.execute("SELECT name FROM roles WHERE id=%s", (role_id,))
+        row = cur.fetchone()
+        cur.close()
+        return (row or {}).get('name', '') if row else ''
+    except Exception:
+        try:
+            cur.close()
+        except Exception:
+            pass
+        return ''
+
+
+def role_allowed(claims):
+    """Allow super_admin, admin, sales_admin, posts_admin, products_admin."""
+    try:
+        role_id = int(claims.get('role_id', 0))
+    except Exception:
+        current_app.logger.debug('orders_clean.role_allowed: invalid role_id in claims: %r', claims)
+        return False
+    name = _get_role_name_from_db(role_id)
+    current_app.logger.debug('orders_clean.role_allowed: claims=%r resolved_role=%r', claims, name)
+    return name in ('super_admin', 'admin', 'sales_admin', 'posts_admin', 'products_admin')
+
+
 @orders_bp.route('/', methods=['POST'])
 def create_order():
     data = request.get_json() or {}
@@ -38,7 +65,8 @@ def create_order():
 @jwt_required()
 def list_orders():
     claims = get_jwt()
-    if int(claims.get('role_id', 0)) not in (1, 2):
+    if not role_allowed(claims):
+        current_app.logger.debug('orders_clean.list_orders: access denied for claims=%r', claims)
         return jsonify({'error': 'Access denied'}), 403
 
     limit = int(request.args.get('limit', 50))
@@ -74,7 +102,8 @@ def list_orders():
 @jwt_required()
 def get_order(order_id):
     claims = get_jwt()
-    if int(claims.get('role_id', 0)) not in (1, 2):
+    if not role_allowed(claims):
+        current_app.logger.debug('orders_clean.get_order: access denied for claims=%r', claims)
         return jsonify({'error': 'Access denied'}), 403
     try:
         cur = mysql.connection.cursor(DictCursor)
@@ -101,7 +130,8 @@ def get_order(order_id):
 @jwt_required()
 def update_order(order_id):
     claims = get_jwt()
-    if int(claims.get('role_id', 0)) not in (1, 2):
+    if not role_allowed(claims):
+        current_app.logger.debug('orders_clean.update_order: access denied for claims=%r', claims)
         return jsonify({'error': 'Access denied'}), 403
 
     data = request.get_json() or {}
